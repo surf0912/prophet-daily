@@ -155,3 +155,26 @@ class FrontendOutputSafetyTests(unittest.TestCase):
         app_version = re.search(r"APP_VERSION = '(v[\d.]+)'", self.app).group(1)
         cache_version = re.search(r"prophet-daily-(v[\d.]+)", worker).group(1)
         self.assertEqual(app_version, cache_version)
+
+    def test_unguarded_element_lookups_exist(self):
+        """元素從頁面拿掉、程式碼卻還直接取用，整支函式會當場拋例外（b9f7302 首頁問候整個消失）。"""
+        ids = set(re.findall(r"""\bid=["']([\w-]+)["']""", self.frontend))
+        ids |= set(re.findall(r"\.id = '([\w-]+)'", self.app))
+        used = set(re.findall(r"getElementById\('([\w-]+)'\)\.", self.app))
+        self.assertGreater(len(used), 100)
+        self.assertEqual(sorted(used - ids), [])
+
+    def test_image_files_exist_with_exact_case(self):
+        """Mac 不分大小寫、GitHub Pages 分：檔名大小寫錯，本機看得到、線上 404（f5c3a9c）。"""
+        root = Path(__file__).parents[1]
+        files = {str(p.relative_to(root)) for folder in ("chars", "assets", "wallpapers", "gallery-frames")
+                 for p in (root / folder).rglob("*")} | {p.name for p in root.iterdir()}
+        text = self.frontend + (root / "styles.css").read_text(encoding="utf-8")
+        used = set(re.findall(r"""["'(]\./([\w./-]+\.(?:webp|jpe?g|png|svg|woff2|json|js|css))\b""", text, re.I))
+        self.assertGreater(len(used), 40)
+        self.assertEqual(sorted(used - files), [])
+
+    def test_fullscreen_viewer_can_always_be_closed(self):
+        """放大時點背景刻意不關，所以一定要有關閉鈕（9df4433）；浮水印釘在畫面上而非圖上（4bae942）。"""
+        self.assertRegex(self.html, r'id="gf-close"[^>]*data-onclick="closeGalleryFull\(\)')
+        self.assertRegex(self.html, r'id="gf-mark"[^>]*pointer-events:none')
