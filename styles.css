@@ -43,7 +43,6 @@
       --nav-h:      50px;
       --safe-top: env(safe-area-inset-top, 0px);
       --safe-bottom: env(safe-area-inset-bottom, 0px);
-      --nav-safe: env(safe-area-inset-bottom, 0px);
     }
     /* Installed PWA (black-translucent status bar): some devices report
        safe-area-inset-top as 0, so content slides under the system clock.
@@ -70,6 +69,8 @@
          之前 @font-face 有定義卻沒套用，全站掉回系統字；補回這行讓圓體真正生效。 */
       font-family: 'YuseiMagic', 'HuninnUI', 'SimpRound', -apple-system, "PingFang TC", "PingFang SC", system-ui, sans-serif;
     }
+    /* 設定裡關掉「魔法字體」 */
+    html.plain-font body { font-family: system-ui, -apple-system, "PingFang TC", "Microsoft YaHei", sans-serif; }
     /* 登入後（in-app）：底層切回原本的深棕，羊皮紙色只屬於登入頁。
        頂部時間列與導覽列下方的安全區於是恢復 --chrome。 */
     html.in-app, body.in-app { background: var(--chrome); }
@@ -80,16 +81,6 @@
     }
     /* Disable Safari/iOS double-tap-to-zoom everywhere (keeps scroll + pinch). */
     * { touch-action: manipulation; }
-
-    /* ── Font toggle (auth overlay) ── */
-    .font-toggle-btn {
-      position: absolute; top: 14px; left: 16px;
-      background: rgba(201,168,76,.12); border: 1px solid rgba(201,168,76,.4);
-      border-radius: 20px; padding: 6px 14px;
-      color: var(--gold-lt); font-size: 0.8125rem; cursor: pointer;
-      transition: background .2s; letter-spacing: .04em;
-    }
-    .font-toggle-btn:hover { background: rgba(201,168,76,.25); }
 
     /* ── Layout ── */
     #app { display: flex; flex-direction: column; height: 100%; overflow: hidden; width: 100%; max-width: 100%; }
@@ -189,13 +180,6 @@
     /* 從貓頭鷹通知跳到某則願望時的短暫金色高亮 */
     .fb-focus { animation: fbFocus 2.4s ease both; border-radius: 6px; }
     @keyframes fbFocus { 0% { background: rgba(201,168,76,.32); } 70% { background: rgba(201,168,76,.20); } 100% { background: transparent; } }
-    .auth-tabs { display: flex; margin-bottom: 20px; border-bottom: 1px solid var(--gold); }
-    .auth-tab {
-      flex: 1; padding: 8px; text-align: center; cursor: pointer;
-      color: var(--gold-lt); font-size: 0.8125rem; border: none; background: none;
-      border-bottom: 2px solid transparent; margin-bottom: -1px; transition: all .2s;
-    }
-    .auth-tab.active { color: var(--gold); border-bottom-color: var(--gold); }
     .field { margin-bottom: 20px; }
     .field label { display: block; font-size: 0.875rem; color: var(--gold); margin-bottom: 8px; letter-spacing: .06em; }
     .field input {
@@ -244,23 +228,6 @@
       display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
       overflow: hidden; white-space: normal;
     }
-    .date-banner {
-      background: var(--chrome); color: var(--gold-lt);
-      text-align: center; padding: 8px; font-size: 0.8125rem; letter-spacing: .08em;
-    }
-    .home-section { padding: 20px 18px; }
-    .home-section h3 { font-size: 0.8125rem; color: var(--accent); letter-spacing: .1em; margin-bottom: 12px; border-bottom: 1px solid var(--gold-lt); padding-bottom: 4px; }
-    .novel-card-sm {
-      display: flex; align-items: center; gap: 12px;
-      padding: 10px 0; border-bottom: 1px solid rgba(26,10,0,.1); cursor: pointer;
-    }
-    .novel-card-sm .cover {
-      width: 44px; height: 60px; background: var(--scarlet);
-      border-radius: 2px; flex-shrink: 0; object-fit: cover;
-      display: flex; align-items: center; justify-content: center; color: var(--gold); font-size: 1.25rem;
-    }
-    .novel-card-sm .info h4 { font-size: 0.875rem; }
-    .novel-card-sm .info p { font-size: 0.8125rem; color: var(--ink-light); margin-top: 2px; }
 
     /* ── Scroll (卷軸) page ── */
     .shelf-header { position: sticky; top: 0; z-index: 6; padding: calc(10px + var(--safe-top)) 18px 6px; background: var(--parchment2); border-bottom: 2px solid var(--gold-lt); }
@@ -352,21 +319,6 @@
     }
     .char-chip.active img { border-color: var(--gold); }
     .char-chip span { font-size: 0.75rem; color: var(--ink-light); }
-    .char-chip.char-add { opacity: .7; }
-    .char-chip.char-add .add-circle {
-      width: 44px; height: 44px; border-radius: 50%; border: 2px dashed var(--ink-light);
-      display: flex; align-items: center; justify-content: center;
-      color: var(--ink-light); font-size: 1.625rem; line-height: 1;
-    }
-    .char-chip.char-add:hover { opacity: 1; }
-    .char-chip.char-add:hover .add-circle { border-color: var(--gold); color: var(--gold); }
-    .char-chip.char-custom.cc-on { opacity: 1; }   /* 未選 = base 的 .5 淡化（與官方一致）；選取才全亮 */
-    .char-chip.char-custom .cc-ava {
-      width: 44px; height: 44px; border-radius: 50%; background-size: cover; background-position: center;
-      border: 2px solid var(--gold-lt); display: flex; align-items: center; justify-content: center; color: var(--ink-light);
-    }
-    .char-chip.char-custom.cc-on .cc-ava { border-color: var(--gold); box-shadow: 0 0 0 2px rgba(201,168,76,.35); }
-    .char-chip.char-custom.cc-shared .cc-ava { border-style: dashed; }   /* 他人分享(唯讀) */
     .cc-pick { border: 1px solid var(--gold-lt); background: none; color: var(--ink-light); border-radius: 14px; padding: 5px 12px; font-size: 0.8125rem; cursor: pointer; }
     .cc-pick.on { background: var(--gold); color: #fff; border-color: var(--gold); }
     /* 心動封面愛心 + 角色設定頁 (beta) */
@@ -391,7 +343,6 @@
     .fav-row-main { flex: 1; min-width: 0; }
     .fav-row-t { font-size: 0.8125rem; color: var(--ink); font-weight: bold; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .fav-row-s { font-size: 0.75rem; color: var(--accent); display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .fav-row-x { color: var(--ink-light); font-size: 0.875rem; flex-shrink: 0; }
     /* 通知列的叉叉：低調灰、獨立可點（safe-events 只跑最近的 data-onclick，不會誤觸整列開啟） */
     .fav-row-del { flex-shrink: 0; background: none; border: none; cursor: pointer; color: var(--ink-light); opacity: .55; padding: 6px; margin: -6px -4px -6px 0; line-height: 0; }
     .fav-row-del:active { opacity: 1; }
@@ -463,7 +414,6 @@
     .cp-section h3 { font-size: 0.9375rem; color: var(--accent); margin-bottom: 8px; }
     .cp-bio { font-size: 0.875rem; line-height: 1.7; color: var(--ink); white-space: pre-wrap; }
     .cp-hint { font-size: 0.75rem; color: var(--ink-light); margin-bottom: 8px; }
-    .cp-pick { display: flex; flex-wrap: wrap; gap: 8px; }
     .cp-work { display: block; padding: 11px 14px; margin-bottom: 8px; background: var(--parchment2); border: 1px solid var(--gold-lt); border-radius: 10px; color: var(--ink); font-size: 0.875rem; text-decoration: none; }
     .char-and-btn { display: inline-flex; align-items: center; gap: 3px; padding: 2px 9px; border-radius: 14px; border: 1px solid var(--gold-lt); background: var(--parchment); color: var(--ink-light); font-size: 0.75rem; letter-spacing: 0; cursor: pointer; white-space: nowrap; }
     .char-and-btn.on { background: var(--scarlet); color: var(--on-dark); border-color: var(--scarlet); }
@@ -478,21 +428,6 @@
     }
     .char-picker .opt.on { background: var(--scarlet); color: var(--on-dark); border-color: var(--accent); }
     .novel-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 16px; padding: 18px; }
-    .novel-card {
-      cursor: pointer; border-radius: 4px; overflow: hidden;
-      box-shadow: 0 2px 10px var(--shadow); transition: transform .2s;
-    }
-    .novel-card:active { transform: scale(.97); }
-    .novel-card .cover-big {
-      height: 190px; background: linear-gradient(135deg, var(--scarlet-dk), var(--scarlet));
-      display: flex; align-items: center; justify-content: center;
-      font-size: 3rem; color: var(--gold);
-    }
-    .novel-card img.cover-big { height: 190px; width: 100%; object-fit: cover; }
-    .novel-card .meta { padding: 8px 10px; background: var(--parchment2); }
-    .novel-card .meta h4 { font-size: 0.8125rem; color: var(--ink); line-height: 1.3; }
-    .novel-card .meta p { font-size: 0.75rem; color: var(--ink-light); margin-top: 2px; }
-    .novel-card .meta p.upd { color: var(--accent); font-size: 0.75rem; margin-top: 4px; }
     .empty-shelf { grid-column: 1 / -1; text-align: center; padding: 60px 24px; color: var(--ink-light); width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.8; }
 
     /* ── 肖像廊（gallery，beta：管理員/超管可見）────────────────────────────── */
@@ -809,10 +744,6 @@
 
     /* ── Forum page ── */
     .forum-header { position: sticky; top: 0; z-index: 6; padding: calc(10px + var(--safe-top)) 18px 6px; background: var(--parchment2); border-bottom: 2px solid var(--gold-lt); }
-    .forum-tabs { display: flex; gap: 8px; padding: 10px 18px 0; }
-    .forum-tab { padding: 5px 14px; border-radius: 16px; border: 1px solid var(--gold-lt); background: var(--parchment); color: var(--ink-light); font-size: 0.8125rem; cursor: pointer; }
-    .forum-tab.active { background: var(--scarlet); color: var(--on-dark); border-color: var(--scarlet); }
-    .forum-tab .pen { width: 17px; height: 17px; vertical-align: -3px; margin-right: 5px; }
     .forum-header h2 { font-size: 1.125rem; }
     .forum-search { padding: 12px 18px; }
     .search-wrap { position: relative; }
@@ -833,26 +764,6 @@
     .forum-post-row h4 { font-size: 0.9375rem; color: var(--ink); line-height: 1.35; }
     .forum-post-row .meta { font-size: 0.75rem; color: var(--ink-light); margin-top: 5px; display: flex; gap: 10px; flex-wrap: wrap; white-space: nowrap; }
     .forum-post-row .pending-tag { color: var(--accent); }
-    .comment-thread { padding: 0 18px; }
-    .comment-item { padding: 12px 0; border-bottom: 1px solid rgba(26,10,0,.08); }
-    .comment-item .c-meta { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
-    .comment-item .avatar { width: 28px; height: 28px; border-radius: 50%; background: var(--scarlet); display: flex; align-items: center; justify-content: center; color: var(--gold); font-size: 0.75rem; flex-shrink: 0; }
-    .comment-item .c-name { font-size: 0.75rem; font-weight: bold; color: var(--accent); }
-    .comment-item .c-time { font-size: 0.75rem; color: #888; }
-    .comment-item .c-body { font-size: 0.875rem; line-height: 1.6; padding-left: 36px; }
-    .comment-item .c-actions { padding-left: 36px; margin-top: 4px; display: flex; gap: 12px; }
-    .comment-item .c-actions button { background: none; border: none; font-size: 0.75rem; color: #888; cursor: pointer; padding: 2px 0; }
-    .comment-item .c-actions button:hover { color: var(--accent); }
-    .comment-item.reply { padding-left: 36px; }
-    .comment-box { padding: 16px 18px; border-top: 1px solid var(--gold-lt); background: var(--parchment2); position: sticky; bottom: 0; }
-    .comment-box textarea {
-      width: 100%; padding: 10px; border: 1px solid var(--gold-lt); border-radius: 3px;
-      font-size: 0.875rem; resize: none; min-height: 60px; background: var(--parchment);
-    }
-    .comment-box .box-actions { display: flex; justify-content: flex-end; margin-top: 8px; gap: 8px; }
-    .comment-box .box-actions button { padding: 6px 16px; border-radius: 3px; font-size: 0.8125rem; cursor: pointer; border: none; }
-    .btn-cancel { background: transparent; border: 1px solid var(--gold-lt) !important; color: var(--ink-light); }
-    .btn-post { background: var(--scarlet); color: var(--on-dark); }
 
     /* ── Protect page (embeds the standalone 防窺工坊 Streamlit app) ── */
     #page-protect { padding: var(--safe-top) 0 0; }
@@ -965,16 +876,10 @@
       background: var(--scarlet); color: var(--on-dark); border-radius: 3px;
     }
     .form-group textarea { resize: vertical; min-height: 80px; }
-    .upload-zone { border: 2px dashed var(--gold-lt); border-radius: 4px; padding: 24px; text-align: center; cursor: pointer; }
-    .upload-zone.drag-over { border-color: var(--gold); }
-    .upload-queue { margin-top: 12px; }
-    .upload-item { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid rgba(26,10,0,.07); font-size: 0.8125rem; }
-    .upload-item .status { font-size: 1rem; }
     .user-list { margin-top: 0; }
     .user-row { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid rgba(26,10,0,.07); }
     .user-row .u-name { flex: 1; font-size: 0.875rem; }
     .user-row .u-role { font-size: 0.75rem; color: var(--accent); }
-    .user-row .perm-btn { font-size: 0.75rem; padding: 4px 10px; background: var(--scarlet); color: #fff; border: none; border-radius: 3px; cursor: pointer; }
     .perm-modal { display: none; position: fixed; inset: 0; z-index: 200; background: rgba(0,0,0,.6); align-items: flex-end; }
     .perm-modal.open { display: flex; }
     /* 回覆框從許願池（wish-modal，DOM 較後）之上疊開，需高一級 */
@@ -1003,8 +908,6 @@
     #tour-step-num { font-size: 0.6875rem; color: var(--ink-light); opacity: .7; flex-shrink: 0; }
     .tour-btns { display: flex; align-items: center; gap: 6px; }
     .tour-skip { background: none; border: none; color: var(--ink-light); font-size: 0.75rem; cursor: pointer; padding: 8px 6px; }
-    .perm-novel-row { display: flex; align-items: center; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid rgba(26,10,0,.08); }
-    .perm-novel-row label { font-size: 0.875rem; }
     .btn-close-modal { display: block; width: 100%; margin-top: 16px; padding: 12px; background: var(--chrome-dk); color: var(--gold); border: none; border-radius: 3px; cursor: pointer; }
 
     /* ── Loading spinner ── */

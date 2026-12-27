@@ -617,3 +617,11 @@ test('關掉全螢幕看圖會清掉拖曳殘留（9df4433）', async () => {
   p.run('_zf.drag = true; closeGalleryFull()');
   assert.equal(p.run('_zf.drag'), false); assert.equal(p.el('gallery-full').style.display, 'none');
 });
+
+test('關掉魔法字體真的會換字體，重開後記得', async () => {
+  const p = await open();
+  const plain = () => p.run("document.documentElement.classList.contains('plain-font')");
+  assert.equal(plain(), false);
+  p.run('toggleFont()'); assert.equal(plain(), true); assert.equal(p.run("localStorage.getItem('pd_magic_font')"), 'off');
+  p.run('toggleFont()'); assert.equal(plain(), false); assert.equal(p.run("localStorage.getItem('pd_magic_font')"), 'on');
+});

@@ -178,3 +178,10 @@ class FrontendOutputSafetyTests(unittest.TestCase):
         """放大時點背景刻意不關，所以一定要有關閉鈕（9df4433）；浮水印釘在畫面上而非圖上（4bae942）。"""
         self.assertRegex(self.html, r'id="gf-close"[^>]*data-onclick="closeGalleryFull\(\)')
         self.assertRegex(self.html, r'id="gf-mark"[^>]*pointer-events:none')
+
+    def test_no_script_injects_a_style_element(self):
+        """CSP 的 style-src-elem 只准 'self'：程式塞進去的 <style> 會被瀏覽器靜靜丟掉。
+        「魔法字體」開關因此從 99b0b58 起半年沒有作用。樣式一律寫在 styles.css，用 class 切換。"""
+        self.assertIn("style-src-elem 'self';", self.html)
+        self.assertNotRegex(self.frontend, r"""createElement\(['"]style|<style""")
+        self.assertRegex((Path(__file__).parents[1] / "styles.css").read_text(encoding="utf-8"), r"html\.plain-font body \{ font-family: system-ui")
