@@ -342,6 +342,15 @@ test('小說內文照作者打的原樣：空行、縮排、標籤都是純文�
   assert.equal(body().textContent, text); assert.equal(body().style.whiteSpace, 'pre-wrap'); assert.equal(body().innerHTML, '');
 });
 
+test('羊皮紙的讚數與內文同時抓；讚數抓不到，內文照樣出來', async () => {
+  const p = await open({ '/chapters/c1': { content: '樓主：貼文' }, '/novels/n1/likes': down }); const body = reader(p);
+  p.run("currentNovelId = 'n1'; currentNovelKind = 'forum'; currentChapters = [{ id: 'c1', chapter_num: 1 }]");
+  const done = p.run('loadChapter(0)');
+  assert.deepEqual(paths(p).sort(), ['GET /chapters/c1', 'GET /novels/n1/likes']);   // 還沒等到任何回應就兩個都送出了
+  await done;
+  assert.match(body().innerHTML, /貼文/); assert.equal(p.run('JSON.stringify(forumLikes)'), '{"counts":{},"mine":[]}');
+});
+
 test('從「繼續閱讀」進去也有浮水印與防複製，上下篇也會出現（afb6abc、46aaa8d）', async () => {
   const p = await open({ '/chapters/novel/n1': [{ id: 'c1', chapter_num: 1 }], '/chapters/c1': { content: 'x' } }); reader(p);
   p.run("globalThis.__log = []; applyMqjGuard = (on) => { __log.push('guard:' + on); }; updateSeriesNav = () => { __log.push('nav'); };");

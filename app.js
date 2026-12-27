@@ -29,7 +29,7 @@
 const API = location.hostname.endsWith('.onrender.com') ? location.origin : 'https://the-prophet-daily.onrender.com';
 
 // ── Font toggle ───────────────────────────────────────────────
-const APP_VERSION = 'v5.78';   // MUST match service-worker CACHE_NAME (self-heal compares them). Bump as v1.13, v1.14…
+const APP_VERSION = 'v5.79';   // MUST match service-worker CACHE_NAME (self-heal compares them). Bump as v1.13, v1.14…
 let magicFont = localStorage.getItem('pd_magic_font') !== 'off';
 
 function applyFont() {
@@ -2846,6 +2846,8 @@ async function loadChapter(idx) {
   document.getElementById('next-ch-btn').disabled = idx === currentChapters.length - 1;
   renderToc();
   try {
+    // 讚數跟內文同時抓，別排在後面等
+    const likes = currentNovelKind === 'forum' ? api(`/novels/${currentNovelId}/likes`).catch(() => null) : null;
     const full = await api(`/chapters/${ch.id}`);
     const el = document.getElementById('reader-content');
     // 內文一律包進 .rc-body：桌機分屏用 grid 分欄，而 textContent 產生的是文字節點、
@@ -2853,8 +2855,7 @@ async function loadChapter(idx) {
     el.innerHTML = '<div class="rc-body"></div>';
     const body = el.querySelector('.rc-body');
     if (currentNovelKind === 'forum') {
-      try { forumLikes = await api(`/novels/${currentNovelId}/likes`) || { counts: {}, mine: [] }; }
-      catch { forumLikes = { counts: {}, mine: [] }; }
+      forumLikes = await likes || { counts: {}, mine: [] };
       body.style.whiteSpace = '';
       body.innerHTML = renderForumContent(full.content);
     } else {
