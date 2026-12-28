@@ -10,8 +10,6 @@ const { loadApp, settle, read } = require('./fake_page.js');
 function rng(seed) { let s = seed; return () => { s = (s * 1103515245 + 12345) % 2147483648; return s / 2147483648; }; }
 const pick = (r, xs) => xs[Math.floor(r() * xs.length)];
 const jwt = (secondsLeft) => 'h.' + Buffer.from(JSON.stringify({ exp: Math.floor(Date.now() / 1000) + secondsLeft })).toString('base64url') + '.s';
-// 已知還沒修的 bug：現在必須失敗。修好那天這裡會變紅，提醒把它改回一般測試。
-const knownBug = (name, fn) => test('待修：' + name, async () => { await assert.rejects(async () => fn(), assert.AssertionError); });
 
 // 開好的 App：routes 是 {路徑前綴: 回應}；沒列到的一律回空陣列。最長的前綴優先。
 async function open(routes = {}, me = {}) {
@@ -584,13 +582,15 @@ test('同意別人獻的圖之後，提醒去把圖掛上（c386ce3）', async (
   assert.equal(p.items.length, 1); assert.match(p.items[0].title, /可以掛上你的文章/);
 });
 
-knownBug('F9 收到獻圖的信，通知不該寫成「想為你的文章作畫」', async () => {
-  const p = await owl({ received: [letter({ direction: 'offer_image', status: 'pending' })] });
-  assert.doesNotMatch(p.items[0].sub, /作畫/);
-});
-knownBug('F10 自己放棄授權之後，通知不該說「已婉拒」', async () => {
-  const p = await owl({ sent: [letter({ requester: 'me', recipient: 'x', direction: 'use_image', status: 'cancelled', decided_at: at(0) })] });
-  assert.ok(!p.items.some((i) => /已婉拒/.test(i.sub)));
+test('收到的信與自己的信，通知說的是同一件事', async () => {
+  for (const [direction, want] of [['use_image', /^.* 想借《.*》作文首圖$/], ['offer_image', /^.* 想為《.*》獻上一幅畫$/], ['derive_art', /^.* 想為《.*》作畫$/]]) {
+    const p = await owl({ received: [letter({ direction, status: 'pending' })] });
+    assert.match(p.items[0].sub, want);
+  }
+  for (const [status, want] of [['approved', /^已同意/], ['declined', /^已婉拒/], ['revoked', /^對方已收回授權/], ['cancelled', /^你已放棄這份授權/]]) {
+    const p = await owl({ sent: [letter({ requester: 'me', recipient: 'x', direction: 'use_image', status, decided_at: at(0) })] });
+    assert.match(p.items[0].sub, want);
+  }
 });
 
 test('畫作刊出的通知打開畫廊，不是空白的閱讀器（f557fc5）', async () => {

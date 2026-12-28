@@ -29,7 +29,7 @@
 const API = location.hostname.endsWith('.onrender.com') ? location.origin : 'https://the-prophet-daily.onrender.com';
 
 // ── Font toggle ───────────────────────────────────────────────
-const APP_VERSION = 'v5.79';   // MUST match service-worker CACHE_NAME (self-heal compares them). Bump as v1.13, v1.14…
+const APP_VERSION = 'v5.80';   // MUST match service-worker CACHE_NAME (self-heal compares them). Bump as v1.13, v1.14…
 let magicFont = localStorage.getItem('pd_magic_font') !== 'off';
 
 function applyFont() {
@@ -1704,7 +1704,7 @@ async function renderFavUpdates() {
         if (a.status !== 'pending') return;   // 待回覆的信一直提醒到處理為止（不受保留天數影響）
         const k = `authin:${a.id}`;
         items.push({ kind: 'authin', id: a.id, key: k, readKey: k, title: '收到一封授權信',
-          sub: a.direction === 'use_image' ? `${a.requester_name} 想借《${a.artwork_title || '畫作'}》作文首圖` : `${a.requester_name} 想為《${a.work_title || '文章'}》作畫`,
+          sub: a.direction === 'use_image' ? `${a.requester_name} 想借《${a.artwork_title || '畫作'}》作文首圖` : `${a.requester_name} 想為《${a.work_title || '文章'}》${a.direction === 'offer_image' ? '獻上一幅畫' : '作畫'}`,
           at: a.created_at, unread: !read.has(k) });
       });
       (mine.sent || []).forEach(a => {
@@ -1717,7 +1717,7 @@ async function renderFavUpdates() {
         // 不提示的話大多數人會以為同意後圖就自動出現在文章上。
         const needApply = a.status === 'approved' && (a.direction === 'use_image' || a.direction === 'offer_image');
         items.push({ kind: 'authout', id: a.id, key: k, readKey: k, title: a.status === 'revoked' ? '一封授權已被收回' : '你的授權信有了回音',
-          sub: (a.status === 'approved' ? '已同意' : a.status === 'revoked' ? '對方已收回授權' : '已婉拒')
+          sub: (a.status === 'approved' ? '已同意' : a.status === 'revoked' ? '對方已收回授權' : a.status === 'cancelled' ? '你已放棄這份授權' : '已婉拒')
             + ((a.reply_note || '').trim() ? `：${a.reply_note.trim()}` : '')
             + (needApply ? '　→ 到「作品管理 → 編輯」的〈獲授權畫作〉把圖掛上' : ''),
           at: a.decided_at, unread: !read.has(k) });
